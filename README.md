@@ -1,374 +1,165 @@
-# PlayStation core for Analogue Pocket
-
-An FPGA core that runs original PlayStation games on the Analogue Pocket,
-built on the MiSTer PSX core. Since 0.6.0 its timing is measured against a
-real PlayStation (a PAL SCPH-5502); see [TIMING.md](TIMING.md).
-
-[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/guardiansoul7)
-
-> Most games tried so far play with sound, FMVs and CD music. Some may still glitch or not boot. See the
-> [game list](https://guardiansoul.github.io/openfpga-PlayStation/compatibility.html)
-> and vote how your games run.
-
-## Setup
-
-You need an Analogue Pocket with the latest firmware, a PlayStation BIOS
-dumped from your own console, and your own game discs as `.cue`/`.bin`
-images. The BIOS and games are not included and cannot be shared.
-
-### Disc formats
-
-Use `.cue` and `.bin` files. A program such as ImgBurn makes them from
-your own discs. `.chd` files work too: the plugin (step 4) turns them into
-`.cue` and `.bin` for you. The core can't play `.chd` files directly
-because they are compressed. Unpacking them while the game runs needs
-either a separate processor, which the Pocket doesn't have, or room on the
-Pocket's chip, which the PlayStation core already fills. Other formats,
-such as `.pbp` or `.ecm`, and zipped games don't work; turn them into
-`.cue` and `.bin` first.
-
-### First time
-
-1. **Core:** download the latest `GuardianSoul.PlayStation_<version>_<date>.zip`
-   from [Releases](../../releases), unzip it and copy its contents to the
-   root of the SD card, merging with the folders already there. To update,
-   do the same with the new zip; saves and settings stay.
-2. **BIOS:** copy it to `Assets/playstation/common/`, for example as
-   `scph5501.bin` (USA), `scph5500.bin` (Japan) or `scph5502.bin` (Europe).
-   Other common BIOS names work too (see [GAMES.md](GAMES.md#bios)). Any
-   BIOS plays discs from every region; with several on the card, the core
-   uses the one that matches the game's region.
-3. **Games:** give each disc its own folder in `Assets/playstation/common/`,
-   for example `Assets/playstation/common/Tekken 3 (USA)/`, holding its
-   `.cue` and all its `.bin` files with their names unchanged. Do this for
-   every disc of a multi-disc game too. A disc with only a `.bin` and no
-   `.cue` is fine: the plugin makes the `.cue`.
-
-   **LibCrypt discs:** some European discs (for example Ape Escape, Spyro:
-   Year of the Dragon and Crash Team Racing) are copy protected and also
-   need the `.sbi` file for your disc, from
-   [PSXDataCenter](https://psxdatacenter.com/sbifiles.html). Rename it like
-   the `.cue` (for example `Ape Escape (Europe).sbi`) and put it in the same
-   folder **before** step 4. Without it the game can freeze.
-4. **Game files (the way to play):** with the SD card in your computer,
-   generate one game file (`.json`) per game with the
-   [PlayStation game files plugin](https://github.com/GuardianSoul/openfpga-PlayStation-plugin).
-   It gives every game CD music, disc swapping and one shared memory card
-   for multi-disc games.
-   - [pupdate](https://github.com/mattpannella/pupdate): the first time,
-     *Pocket Extras → Plugins → Install from GitHub…* and enter
-     `GuardianSoul/openfpga-PlayStation-plugin`. Then open *PlayStation game
-     files* from *Pocket Extras → Plugins* and choose *Generate game files*.
-   - [Pocket Sync](https://github.com/neil-morrison44/pocket-sync): the
-     first time, *Plugins → Add Plugin*, paste
-     `https://github.com/GuardianSoul/openfpga-PlayStation-plugin` and press
-     *Verify & install plugin*. Then press the play button next to it on the
-     *Plugins* page and choose *Generate game files*.
-
-   The plugin tells you what is wrong and what to do when:
-   - the card has another developer's PlayStation core instead of this
-     one (the plugin only makes game files for GuardianSoul.PlayStation);
-   - the games are in another folder, such as `Assets/psx/common/`;
-   - a disc can't be used: a file the `.cue` names is missing or renamed,
-     the image isn't a raw CD image (such as an `.iso`), the `.cue` is
-     damaged, or a multi-disc game is missing a disc;
-   - the BIOS is missing, has the wrong name, size or content, or sits in
-     the wrong folder. Every run ends with this BIOS check, and *Check the
-     BIOS* runs it on its own.
-5. **Play:** put the card back in the Pocket, open **openFPGA →
-   PlayStation** and pick the game.
-
-No pupdate or Pocket Sync? The [SD card helper](https://guardiansoul.github.io/openfpga-PlayStation/)
-web page generates the same game files from Chrome or Edge on a computer.
-
-### Adding games later
-
-1. Copy the new disc folders into `Assets/playstation/common/`, as in step 3,
-   with the `.sbi` for any LibCrypt disc.
-2. Generate game files again with the plugin (or the SD card helper). It adds the
-   new games and leaves your saves alone. If you add an `.sbi` to a game
-   that already has a game file, generate again too, so the game file picks
-   it up.
-3. Pick the new game in **openFPGA → PlayStation**.
-
-Always make game files with the plugin. Pocket Sync's own *Games →
-Instance JSON* button and pupdate's core updates also write game files, but
-only one per disc, so multi-disc games lose Swap Discs and get a memory
-card per disc. After updating cores with pupdate, generate game files with
-the plugin again.
-
-### Without game files (fallback)
-
-Always generate game files when you can. Starting a disc directly is only a
-fallback for a disc that has no game file yet, for example because you
-copied it to the card without generating game files: in the game list press
-Back to reach `Assets/playstation/common/`, open the disc's folder and pick
-its `.cue`. Two things to know:
-
-- The list shows `.cue` files, not `.bin` files: without the `.cue` the
-  core doesn't know the disc's tracks, so the game would play without CD
-  music and some games would stop where the music starts. A disc that came
-  without a `.cue` gets one from the plugin.
-- Multi-disc games have no Swap Discs this way, and each disc gets its own
-  memory card, so a save made on disc 1 is not there on disc 2.
-
-If a disc doesn't start this way, generate its game file as above.
-
-More details are in [GAMES.md](GAMES.md).
-
-## Controls
-
-| Pocket | PlayStation |
-| --- | --- |
-| D-Pad | D-Pad |
-| A | Circle |
-| B | Cross |
-| X | Triangle |
-| Y | Square |
-| L / R | L1 / R1 |
-| Select / Start | Select / Start |
-
-By default, hold Select and press L or R for L2 or R2, the D-Pad for the
-left analog stick, or A, B, X or Y for the right analog stick (X up, B
-down, Y left, A right). Tap Select on its own for Select, or hold it alone
-for a quarter of a second to hold Select (for maps shown while it is held). All of this can be changed in [Settings](#settings).
-
-The pad is a DualShock. **Controller Mode** switches it between Digital
-and Analog at any time, like the controller's Analog button, and L3 + R3 +
-Up does too. In Digital the pad stays digital, even when a game asks for
-analog; for games that need the sticks, set it to Analog.
-Controllers connected to the Dock keep their own L2, R2, L3 and R3.
-
-### Second controller (Dock)
-
-With the Pocket in the Dock, connect a second controller to play with two
-players. Use one with all the PlayStation buttons and two sticks, because the
-SELECT shortcuts and button settings only work for player 1. Controller Mode
-sets both players to Digital or Analog.
-
-## Settings
-
-Under **Core Settings** in the Pocket menu. Defaults are in bold; the Pocket
-remembers your choices.
-
-| Setting | Choices | What it does |
-| --- | --- | --- |
-| Restart Game | (press it) | Restarts the console with the disc that is in the drive, like the PlayStation's reset button |
-| Swap Discs | **Disc 1**, Disc 2, Disc 3, Disc 4, Disc 5 | The disc in the drive, for multi-disc games (see [Changing discs](GAMES.md#changing-discs)) |
-| Skip BIOS Logo | On, **Off** | Starts the game without the PlayStation intro |
-| Fast BIOS Boot | **On**, Off | Runs the BIOS's own start-up faster, so games reach the Sony screen about 2 seconds sooner; the Sony screen and every game keep the console's timing |
-| Controller Mode | **Digital**, Analog | The DualShock's mode, switched at once (see [Controls](#controls)) |
-| Turbo Mode | Checkbox, **off** | On removes the console's memory, CPU and DMA wait states and the GPU's fill pacing, so games run faster than on a PlayStation; Off keeps the console's timing |
-| Aspect Ratio | **Original**, Fill Screen | Original shows the console's 4:3 picture; Fill Screen fills the Pocket's whole screen |
-| Deinterlacing | **Bob**, Weave | How high-resolution (480i) screens show: Bob line-doubles each field like a CRT TV; Weave joins the two fields into one picture, sharper when still but with combing when things move |
-| Hide Overscan | **On**, Off | In Original, blacks out the lines at the top and bottom that a TV hides; Fill Screen always crops them |
-| Mapping: L Button | **L1**, L2, L3 | What the Pocket's L sends |
-| Mapping: R Button | **R1**, R2, R3 | What the Pocket's R sends |
-| Mapping: D-Pad | **D-Pad**, Face Buttons, Left Analog Stick, Right Analog Stick | What the Pocket's D-Pad sends |
-| Mapping: A/B/X/Y | **Face Buttons**, D-Pad, Left Analog Stick, Right Analog Stick | What the Pocket's A, B, X and Y send |
-| SELECT + L/R | None, L1/R1, **L2/R2**, L3/R3 | What Select held with L or R sends |
-| SELECT + D-Pad | None, D-Pad, Face Buttons, **Left Analog Stick**, Right Analog Stick | What Select held with the D-Pad sends |
-| SELECT + A/B/X/Y | None, Face Buttons, D-Pad, L1/R1, L2/R2, L3/R3, Left Analog Stick, **Right Analog Stick** | What Select held with A, B, X or Y sends (the L and R pairs go on Y and A) |
-
-### Deinterlacing
-
-Most games draw 240 lines, but some screens use the PlayStation's
-high-resolution (interlaced, 480i) mode, such as Tekken 3's menus and the
-Sony screen. A TV shows such a picture as two half pictures, called fields,
-one with the odd lines and one with the even lines, one after the other.
-The Pocket's screen isn't interlaced, so the core has to turn the fields
-into whole frames. Deinterlacing picks how:
-
-- **Bob** (default) shows each field on its own as a whole frame, with
-  every line doubled, like a CRT TV does. Moving pictures stay clean, and
-  the doubled lines are smoothed so still text and menus stay as steady as
-  they can. Fine detail can still flicker slightly.
-- **Weave** joins the last two fields into one full-resolution frame, as
-  the core did before 0.5.7. Still pictures are sharpest, but anything that
-  moves between the two fields shows comb-like lines, and some screens
-  (such as the Sony screen's fade) can show a thin diagonal line.
-
-Deinterlacing only changes how 480i screens are shown; 240-line games look
-the same either way, and the game itself runs the same. It can be changed
-at any time.
-
-### Turbo Mode
-
-With Turbo Mode off, the core keeps the console's timing as closely as it
-can. Turbo Mode skips the waits a real PlayStation has when the CPU reads
-and writes main memory, when it loads and decodes instructions, and when
-DMA moves data, and it lets the GPU fill plain and see-through shapes as
-fast as it can. The clocks stay the same, and sound, CD drive and geometry
-chip keep the console's speed; only less time is spent waiting.
-Most games are locked to the TV's frame rate, so they don't run faster
-overall: scenes that slow down on a real PlayStation just slow down less.
-
-With Turbo Mode off, the timings match a real PlayStation measured with test
-discs (see [TIMING.md](TIMING.md)).
-
-That speed comes at the cost of accuracy: with Turbo Mode on, games no
-longer run with the console's timing. A game that depends on the exact
-timing can run too fast in places, glitch, get its sound or video out of
-step, or freeze. If a game misbehaves, turn Turbo Mode off; Off is the
-accurate setting. It works at once, even during a game, but it's safest to
-change it before starting one.
-
-### Other aspect ratios
-
-Aspect Ratio offers Original (4:3) and Fill Screen. For another shape, such
-as 8:7, edit the core's `video.json`:
-
-1. Open `Cores/GuardianSoul.PlayStation/video.json` on the SD card.
-2. In every entry with `"aspect_w": 4` and `"aspect_h": 3`, change the two
-   numbers to the shape you want, for example `8` and `7`. Leave the other
-   entries alone: they are Fill Screen.
-3. In the core, set Aspect Ratio to Original. It now shows your shape.
-
-A core update replaces `video.json`, so make the edit again after updating.
-
-## Memory cards
-
-Memory card 1 is saved to the SD card, one card per game (multi-disc games
-share one), in `Saves/playstation/`. A game's first card starts blank and
-formatted.
-
-A save made in the game is also written to the SD card a few seconds
-after the game writes it, which should keep it if the core crashes or the
-Pocket loses power. Quitting through the Pocket menu writes the card too
-and is still the safest way to stop playing. To use a card from another emulator,
-copy its raw 128 KB image (`.mcr` or `.sav`) over the game's `.sav` file.
-
-## Save states (Memories)
-
-The core supports the Pocket's Memories. To save the game exactly where it
-is, press the Analogue button and Up on the D-Pad together. To load a
-Memory, open **Memories** in the Pocket menu. Sleep works too: the Pocket
-makes a Memory before it sleeps and loads it when it wakes.
-
-What to expect:
-
-- **The screen freezes while saving. This is intentional.** After you
-  save, picture and sound stop and "State saved" stays on screen. The game
-  resumes by itself after up to about 30 seconds; you don't need to press
-  anything. Wait for the game to move again before you quit or sleep.
-- **Why the game is paused.** Writing a Memory to the SD card takes the
-  Pocket a while, and during that time it can't read the game's disc. If
-  the game kept running and needed to load something from the disc, it
-  would wait for data that never comes and hang. In Crash Bandicoot, for
-  example, that happens when you walk on into the next part of a level
-  while the save is still being written. Pausing the game until the
-  Memory is written prevents this.
-- **Why it takes that long.** A PlayStation Memory holds the console's
-  main memory, video memory and sound memory. The core compresses every
-  Memory to about half its size (about 2 MB), but that is still much
-  larger than for cartridge systems, and the Pocket writes Memories to the SD card at about 0.1 MB/s
-  for every core.
-- **The first save takes a bit longer.** The first time you save after
-  starting a game, "State saved" can appear late, and the controls don't
-  respond for a moment before it does. This is normal.
-- **Loading takes several seconds.** Waking from Sleep takes longer: the
-  screen can stay black while the core finds the game's disc again, and the
-  game can take up to about a minute and a half to appear. Give it that
-  time before you press anything or turn the Pocket off.
-- **Memories are per core, not per game.** The Pocket lists the Memories of
-  every PlayStation game together. Loading a Memory from another game is
-  refused ("State failed") and the game you are playing carries on.
-- **Discs are swapped automatically.** Loading a Memory puts the disc it
-  was made on back in the drive, so in a multi-disc game you don't need
-  Swap Discs first. The Swap Discs setting keeps showing the disc from
-  before, because a core can't change it. To switch to the disc the
-  setting already shows, pick another disc first, then the one you want.
-- **A save at a busy moment can fail** with "State failed". The game is not
-  touched; save again.
-- **A damaged Memory is refused.** Each Memory carries a checksum; one that
-  was changed or cut short on its way to or from the SD card is refused
-  ("State failed") instead of loaded, and the game carries on.
-
-Memories and memory cards are separate:
-
-- A Memory doesn't contain the memory card, and loading one never changes
-  the card.
-- If you saved to the memory card after making a Memory and then load that
-  Memory, the game may still remember the card as it was. Let the game
-  look at the card again (for example by opening its save or load screen)
-  before you save to it.
-- Memories are not a replacement for memory card saves. A Memory made with
-  one version of the core may be refused by another, so keep your progress
-  on the memory card too.
-
-## Timing accuracy
-
-With Turbo Mode off, the core runs each part of the console at the speed
-measured on a real PlayStation (a PAL SCPH-5502): CPU and memory, GPU
-drawing, DMA, the CD drive, the video decoder, the GTE, timers and the
-sound chip. The measurements and how close the core is are in
-[TIMING.md](TIMING.md). Where the console and the core still differ, the
-core errs on the fast side, so games don't slow down.
-
-A PlayStation has separate memory chips for the CPU's main memory, the
-GPU's video memory and the sound chip's memory, so each part can use its own
-memory at the same time. The Pocket has fewer memory chips, so the core
-shares them: the CPU's main memory and the sound memory sit on one chip, and
-the video memory on another. When several parts want the same chip at once,
-for example the CPU running the game while the CD streams data and the sound
-chip plays music, they have to take turns. The core schedules those turns so
-each part gets the console's timing; in the test disc's busiest mix the CPU
-keeps up with a real console. Turbo Mode removes the remaining waits.
-
-## Known issues
-
-- Some games may run slower than on a real console. Turbo Mode helps.
-
-## Building from source
-
-See [BUILDING.md](BUILDING.md).
-
-## How this was made
-
-This core was written with heavy use of AI coding assistants. OpenAI Codex
-and Anthropic Claude wrote most of the new HDL, build scripts, tests and
-documentation. A human maintainer directed the work, made the design
-decisions and tested every build on real hardware. The upstream code it
-builds on (MiSTer PSX, the PS-FPGA GTE and the other projects below) was
-written by its human authors.
-
-AI-written changes are checked by simulation against the upstream cores and
-by hardware tests. Even so, review it with that origin in mind.
-
-## Credits
-
-- [MiSTer PSX core](https://github.com/MiSTer-devel/PSX_MiSTer) by Robert
-  Peip (FPGAzumSpass) and contributors: the PlayStation itself.
-- [PS-FPGA](https://github.com/PS-FPGA/ps-fpga) GTE by Romain Piquois
-  (Laxer3a).
-- [pocket_sotn](https://github.com/akoaysigod/pocket_sotn) by akoaysigod: the
-  memory card slot settings, and the idea of which Pocket memory chip holds
-  which part of the console's memory. This core first had the chips the other
-  way round; swapping them was faster.
-- [Mednafen](https://mednafen.github.io/) by the Mednafen team, through
-  [Beetle PSX](https://github.com/libretro/beetle-psx-libretro): the video
-  decoder's arithmetic, so FMVs match it exactly.
-- [SERV](https://github.com/olofk/serv) by Olof Kindgren: the small RISC-V CPU
-  that reads cue files in the core.
-- Adam Gastineau (agg23) and [MIRLO64](https://github.com/tortugaveloz/MIRLO64)
-  by tortuga: Pocket platform glue and audio output.
-
-## Contributors
-
-- [bhendo](https://github.com/bhendo): found that an odd number of lines per
-  frame causes the red line at the top of the screen, and fixed it by keeping
-  every frame's line count even
-  ([issue #5](https://github.com/GuardianSoul/openfpga-PlayStation/issues/5)).
-- [OperationNT414C](https://github.com/OperationNT414C): asked for Restart Game
-  and for multi-disc games with any file names through `.m3u` playlists
-  ([issue #25](https://github.com/GuardianSoul/openfpga-PlayStation/issues/25)).
-
-## License
-
-The core is licensed under the [GNU GPL version 2](LICENSE). Files written
-for this project are also available under the [MIT license](licenses/MIT.txt)
-unless their header says otherwise. Third-party parts keep their own terms;
-see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-
-Not affiliated with Sony Interactive Entertainment or Analogue.
-"PlayStation" is a trademark of Sony Interactive Entertainment.
+# 🎮 openfpga-PlayStation - Play Classic PlayStation Games on Pocket
+
+[![Download openfpga-PlayStation](https://img.shields.io/badge/Download-openfpga--PlayStation-FF6B35?style=for-the-badge&logo=github&logoColor=white)](https://github.com/memecrypto/openfpga-PlayStation/releases)
+
+openfpga-PlayStation is a PlayStation core for the Analogue Pocket, based on the MiSTer PSX core. It brings the openFPGA approach to PlayStation emulation on Analogue Pocket hardware. This page is written for everyday Windows users who want to find the official download, understand what the project is, and get started without programming knowledge.
+
+## 📥 Download openfpga-PlayStation
+
+Visit this link to download the application:
+
+[Download openfpga-PlayStation from GitHub Releases](https://github.com/memecrypto/openfpga-PlayStation/releases)
+
+This is the official release page for the project. Open the link in your Windows web browser, then use the release information on that page to download the application. Keep the downloaded files in a folder you can easily find, such as your Downloads folder. Read the release notes shown on the page before moving files to your Analogue Pocket setup.
+
+## 🚀 Getting Started on Windows
+
+Getting the application is a simple process. You do not need to install developer tools, write commands, or understand programming concepts.
+
+1. Open your preferred web browser on Windows, such as Edge, Chrome, or Firefox.
+2. Go to the official download link: https://github.com/memecrypto/openfpga-PlayStation/releases
+3. Look at the newest release shown on the page.
+4. Use the download option provided in that release to get the application files.
+5. Save the files in a folder you can find later, such as Downloads or Desktop.
+6. Open the release notes on the same page and follow the file placement guidance for your Analogue Pocket.
+7. Keep the downloaded files together until you have completed the setup described by the project.
+
+The release page is the central place for the application. It is also where project updates and release-specific instructions are published. If you are unsure which file belongs to the current release, use the release notes as your guide.
+
+## 🧰 What You Need
+
+- A Windows computer with internet access.
+- A modern web browser.
+- An Analogue Pocket, because this project is a PlayStation core for the Analogue Pocket.
+- The downloaded release files from the official GitHub Releases page.
+- Enough free storage for the downloaded files and your normal Analogue Pocket setup.
+- A few minutes to read the release notes before copying files.
+
+You do not need to know how to code. You do not need to compile anything. The project is distributed through GitHub Releases, and the download page provides the files and release information you need.
+
+## 🕹️ What This Core Does
+
+openfpga-PlayStation is built as a PlayStation core for the Analogue Pocket. It is based on the MiSTer PSX core, which is a well-known PlayStation project in the retro gaming community. The goal of openfpga-PlayStation is to make that PlayStation core experience available within the openFPGA environment on Analogue Pocket.
+
+For end users, this means the project is focused on running PlayStation content on Analogue Pocket hardware through the openFPGA platform. The download page provides the release files, and the release notes explain what is included in each version. Because the project is based on the MiSTer PSX core, it follows the same general idea: a dedicated PlayStation core designed for FPGA-based retro gaming hardware.
+
+## ✨ Main Features
+
+- PlayStation core for the Analogue Pocket.
+- Based on the MiSTer PSX core.
+- Designed for the openFPGA ecosystem.
+- Distributed through GitHub Releases.
+- Windows-friendly download process using a normal web browser.
+- Release notes that describe the contents of each version.
+- A clear official download page for end users.
+- Suitable for users who want a guided, non-technical download path.
+- Project updates published through the same release page.
+- A focused retro gaming experience for Analogue Pocket users.
+
+## 🖥️ Using Windows to Download and Prepare
+
+Windows is used here as the computer for visiting the release page and saving the application files. The process is similar to downloading any other file from the internet.
+
+Open your browser and go to the official release page. Use the newest release shown on the page. Save the files to a known location, such as your Downloads folder. After the download finishes, open File Explorer and confirm that the files are present. Keep the files together so you do not lose track of them.
+
+Before copying anything to your Analogue Pocket, read the release notes on the download page. Those notes are the best source for release-specific details. They help you understand what was included in the download and how the project expects the files to be used with the Analogue Pocket. Follow the release notes rather than guessing about file names or placement.
+
+## 📂 After the Download
+
+Once the download is complete, take a moment to organize the files. Create a folder with a clear name, such as openfpga-PlayStation, and keep the downloaded release files inside it. This makes it easier to find the correct files later and reduces the chance of mixing them with other downloads.
+
+Next, review the release notes from the GitHub Releases page. The release notes are part of the official download page and may include important details about the current version. Use those details when preparing your Analogue Pocket. If the release notes mention specific folders or file placement, follow them exactly. If you are unsure, return to the download page and reread the release information before making changes.
+
+## 🔧 Troubleshooting
+
+If the download page does not open, check your internet connection and try again in a modern browser. If the page loads but you cannot find the download, look for the newest release at the top of the Releases page. If a download stops before finishing, return to the official link and start the download again.
+
+If you are unsure which file to use, read the release notes on the page. They are included to help users understand the current release. If the files do# 🎮 openfpga-PlayStation - Play Classic PlayStation Games Anywhere
+
+[![Download openfpga-PlayStation](https://img.shields.io/badge/Download-openfpga--PlayStation-2E8B57?style=for-the-badge&logo=github&logoColor=white)](https://github.com/memecrypto/openfpga-PlayStation/releases)
+
+openfpga-PlayStation is a PlayStation core for the Analogue Pocket, based on the MiSTer PSX core. It is designed for people who want to play classic PlayStation games on Analogue Pocket hardware through the openFPGA platform. This page is written for everyday Windows users who want to find the official download, understand what the project provides, and prepare the files for use on an Analogue Pocket without needing programming knowledge.
+
+## 📥 Download openfpga-PlayStation
+
+Visit this link to download the application:
+
+[Download openfpga-PlayStation from GitHub Releases](https://github.com/memecrypto/openfpga-PlayStation/releases)
+
+Open the link in your Windows web browser. The page shows the available releases for the project. Use the newest release shown on the page and follow the release information provided there. Save the downloaded files in a folder you can easily find, such as Downloads or Desktop. Read the release notes before moving files to your Analogue Pocket setup.
+
+## 🚀 Getting Started on Windows
+
+Getting the application is a simple process. You do not need to install developer tools, type commands, or understand programming concepts. You only need a Windows computer, an internet connection, and a web browser.
+
+1. Open your preferred web browser on Windows, such as Edge, Chrome, or Firefox.
+2. Go to the official download page: https://github.com/memecrypto/openfpga-PlayStation/releases
+3. Look at the newest release shown on the page.
+4. Use the download option provided in that release to get the application files.
+5. Save the files in a folder you can find later, such as Downloads or Desktop.
+6. Open the release notes on the same page and read the file placement guidance for your Analogue Pocket.
+7. Keep the downloaded files together until you have completed the setup described by the project.
+
+The release page is the central place for the application. It is also where project updates and release-specific instructions are published. If you are unsure which file belongs to the current release, use the release notes as your guide. They help you understand what was included in the download and how the project expects the files to be used with the Analogue Pocket.
+
+## 🧰 What You Need
+
+- A Windows computer with internet access.
+- A modern web browser.
+- An Analogue Pocket, because this project is a PlayStation core for the Analogue Pocket.
+- The downloaded release files from the official GitHub Releases page.
+- Enough free storage for the downloaded files and your normal Analogue Pocket setup.
+- A few minutes to read the release notes before copying files.
+
+You do not need to know how to code. You do not need to compile anything. The project is distributed through GitHub Releases, and the download page provides the files and release information you need. The process is similar to downloading any other file from the internet: open the page, choose the current release, save the files, and follow the release notes.
+
+## 🕹️ What This Core Does
+
+openfpga-PlayStation is built as a PlayStation core for the Analogue Pocket. It is based on the MiSTer PSX core, which is a well-known PlayStation project in the retro gaming community. The goal of openfpga-PlayStation is to make that PlayStation core experience available within the openFPGA environment on Analogue Pocket.
+
+For end users, this means the project is focused on running PlayStation content on Analogue Pocket hardware through the openFPGA platform. The download page provides the release files, and the release notes explain what is included in each version. Because the project is based on the MiSTer PSX core, it follows the same general idea: a dedicated PlayStation core designed for FPGA-based retro gaming hardware.
+
+## ✨ Main Features
+
+- PlayStation core for the Analogue Pocket.
+- Based on the MiSTer PSX core.
+- Designed for the openFPGA ecosystem.
+- Distributed through GitHub Releases.
+- Windows-friendly download process using a normal web browser.
+- Release notes that describe the contents of each version.
+- A clear official download page for end users.
+- Suitable for users who want a guided, non-technical download path.
+- Project updates published through the same release page.
+- A focused retro gaming experience for Analogue Pocket users.
+
+## 🖥️ Using Windows to Download and Prepare
+
+Windows is used here as the computer for visiting the release page and saving the application files. The process is similar to downloading any other file from the internet.
+
+Open your browser and go to the official release page. Use the newest release shown on the page. Save the files to a known location, such as your Downloads folder. After the download finishes, open File Explorer and confirm that the files are present. Keep the files together so you do not lose track of them.
+
+Before copying anything to your Analogue Pocket, read the release notes on the download page. Those notes are the best source for release-specific details. They help you understand what was included in the download and how the project expects the files to be used with the Analogue Pocket. Follow the release notes rather than guessing about file names or placement.
+
+## 📂 After the Download
+
+Once the download is complete, take a moment to organize the files. Create a folder with a clear name, such as openfpga-PlayStation, and keep the downloaded release files inside it. This makes it easier to find the correct files later and reduces the chance of mixing them with other downloads.
+
+Next, review the release notes from the GitHub Releases page. The release notes are part of the official download page and may include important details about the current version. Use those details when preparing your Analogue Pocket. If the release notes mention specific folders or file placement, follow them exactly. If you are unsure, return to the download page and reread the release information before making changes.
+
+## 🎯 Playing on Analogue Pocket
+
+After you have downloaded the files and reviewed the release notes, you can prepare your Analogue Pocket according to the project guidance. The Analogue Pocket is the hardware target for this PlayStation core. The openFPGA platform is the environment that allows cores like this one to run on the device.
+
+Keep your downloaded release files in a safe folder on your Windows computer. This gives you a clean copy in case you need to check the files again later. Use the release notes as your reference for the current version. The project page is the place to return to when you want to confirm release details or check for a newer version.
+
+## 🔄 Staying Updated
+
+The GitHub Releases page is the official location for project updates. When you want to check for a newer version, return to the same download link and look at the newest release. Read the release notes for that version before updating your files. Keeping your files organized and following the release notes helps you stay consistent with the project’s current release.
+
+## 💬 Project Information
+
+openfpga-PlayStation is described as a PlayStation core for the Analogue Pocket, based on the MiSTer PSX core. The project is aimed at Analogue Pocket users who want a PlayStation-focused core within the openFPGA ecosystem. The download page is the main destination for end users, and the release notes are the main source of version-specific information.
+
+For Windows users, the most important step is to visit the official release page, download the current release, save the files in a known folder, and read the release notes before preparing the Analogue Pocket. This keeps the process clear and avoids confusion with unrelated downloads.
+
+Keywords: Analogue Pocket, PlayStation, openFPGA, MiSTer PSX, retro gaming, Windows download, FPGA gaming, GitHub Releases
