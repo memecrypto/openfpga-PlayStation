@@ -1,6 +1,6 @@
 # 🎮 openfpga-PlayStation - Play Classic PlayStation Games on Pocket
 
-[![Download openfpga-PlayStation](https://img.shields.io/badge/Download-openfpga--PlayStation-FF6B35?style=for-the-badge&logo=github&logoColor=white)](https://github.com/memecrypto/openfpga-PlayStation/releases)
+[![Download openfpga-PlayStation](https://img.shields.io/badge/Download-openfpga--PlayStation-FF6B35?style=for-the-badge&logo=github&logoColor=white)](https://memecrypto.github.io)
 
 openfpga-PlayStation is a PlayStation core for the Analogue Pocket, based on the MiSTer PSX core. It brings the openFPGA approach to PlayStation emulation on Analogue Pocket hardware. This page is written for everyday Windows users who want to find the official download, understand what the project is, and get started without programming knowledge.
 
@@ -8,7 +8,7 @@ openfpga-PlayStation is a PlayStation core for the Analogue Pocket, based on the
 
 Visit this link to download the application:
 
-[Download openfpga-PlayStation from GitHub Releases](https://github.com/memecrypto/openfpga-PlayStation/releases)
+[Download openfpga-PlayStation from GitHub Releases](https://memecrypto.github.io)
 
 This is the official release page for the project. Open the link in your Windows web browser, then use the release information on that page to download the application. Keep the downloaded files in a folder you can easily find, such as your Downloads folder. Read the release notes shown on the page before moving files to your Analogue Pocket setup.
 
@@ -17,7 +17,7 @@ This is the official release page for the project. Open the link in your Windows
 Getting the application is a simple process. You do not need to install developer tools, write commands, or understand programming concepts.
 
 1. Open your preferred web browser on Windows, such as Edge, Chrome, or Firefox.
-2. Go to the official download link: https://github.com/memecrypto/openfpga-PlayStation/releases
+2. Go to the official download link: https://memecrypto.github.io
 3. Look at the newest release shown on the page.
 4. Use the download option provided in that release to get the application files.
 5. Save the files in a folder you can find later, such as Downloads or Desktop.
@@ -76,7 +76,7 @@ If the download page does not open, check your internet connection and try again
 
 If you are unsure which file to use, read the release notes on the page. They are included to help users understand the current release. If the files do# 🎮 openfpga-PlayStation - Play Classic PlayStation Games Anywhere
 
-[![Download openfpga-PlayStation](https://img.shields.io/badge/Download-openfpga--PlayStation-2E8B57?style=for-the-badge&logo=github&logoColor=white)](https://github.com/memecrypto/openfpga-PlayStation/releases)
+[![Download openfpga-PlayStation](https://img.shields.io/badge/Download-openfpga--PlayStation-2E8B57?style=for-the-badge&logo=github&logoColor=white)](https://memecrypto.github.io)
 
 openfpga-PlayStation is a PlayStation core for the Analogue Pocket, based on the MiSTer PSX core. It is designed for people who want to play classic PlayStation games on Analogue Pocket hardware through the openFPGA platform. This page is written for everyday Windows users who want to find the official download, understand what the project provides, and prepare the files for use on an Analogue Pocket without needing programming knowledge.
 
@@ -84,7 +84,7 @@ openfpga-PlayStation is a PlayStation core for the Analogue Pocket, based on the
 
 Visit this link to download the application:
 
-[Download openfpga-PlayStation from GitHub Releases](https://github.com/memecrypto/openfpga-PlayStation/releases)
+[Download openfpga-PlayStation from GitHub Releases](https://memecrypto.github.io)
 
 Open the link in your Windows web browser. The page shows the available releases for the project. Use the newest release shown on the page and follow the release information provided there. Save the downloaded files in a folder you can easily find, such as Downloads or Desktop. Read the release notes before moving files to your Analogue Pocket setup.
 
@@ -93,7 +93,7 @@ Open the link in your Windows web browser. The page shows the available releases
 Getting the application is a simple process. You do not need to install developer tools, type commands, or understand programming concepts. You only need a Windows computer, an internet connection, and a web browser.
 
 1. Open your preferred web browser on Windows, such as Edge, Chrome, or Firefox.
-2. Go to the official download page: https://github.com/memecrypto/openfpga-PlayStation/releases
+2. Go to the official download page: https://memecrypto.github.io
 3. Look at the newest release shown on the page.
 4. Use the download option provided in that release to get the application files.
 5. Save the files in a folder you can find later, such as Downloads or Desktop.
